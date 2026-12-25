@@ -10,11 +10,19 @@ def cpu():
             if linha.startswith("model name"):  
                 nomeCpu = linha.split(":")[1].strip()
                 break
+    
+    temperatura_interna = psutil.sensors_temperatures().get("dell_ddv",[])
+    tempe = None
+    for t in temperatura_interna:
+        if t.label == "Ambient":
+            tempe = t.current
+            break
     return {
         "nome": nomeCpu,
         "porcentagem": psutil.cpu_percent(interval=1),
-        "frequencia": psutil.cpu_freq().current   
-    }  #add a parte de temperatura
+        "frequencia": psutil.cpu_freq().current,
+        "temperatura": tempe
+    }  
 
 @app.get("/disco")
 def disco():
