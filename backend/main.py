@@ -3,7 +3,7 @@ import psutil
 
 app = FastAPI()
 
-"""Reformular isso ainda"""
+"""Status do Sistema"""
 @app.get("/cpu")
 def cpu():
     with open("/proc/cpuinfo") as f:  # Funciona so no linucão
@@ -19,8 +19,19 @@ def cpu():
 
 @app.get("/disco")
 def disco():
+    discos = []
+    particaos = [] 
+    for disk in psutil.disk_partitions():
+        discos.append(disk.device)
+        particaos.append(disk.mountpoint)
+
+    usage = psutil.disk_usage("/")
     return{
-            "disco": psutil.disk_usage("/").percent
+        "dispositivos": discos,
+        "particao": particaos,
+        "total": usage.total / 1024**3,
+        "livre": usage.free / 1024**3,
+        "usado": usage.used / 1024**3  
     }
 @app.get("/ram")
 def ram():
